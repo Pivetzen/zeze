@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Controle de Serviços & Abatimentos</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --primary: #1e293b;
+      --accent: #2563eb;
+      --success: #16a34a;
+      --danger: #dc2626;
+      --text: #334155;
+      --muted: #64748b;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    html, body { width: 100%; overflow-x: hidden; background: var(--bg); color: var(--text); }
+    
+    .container { max-width: 540px; margin: 0 auto; padding: 16px; }
+    .card { background: var(--card); border-radius: 12px; padding: 16px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); border: 1px solid var(--border); }
+    
+    h1 { font-size: 1.25rem; color: var(--primary); margin-bottom: 4px; }
+    h2 { font-size: 1rem; color: var(--primary); margin-bottom: 12px; }
+    .subtitle { font-size: 0.85rem; color: var(--muted); margin-bottom: 16px; }
+
+    /* Login */
+    #login-screen { min-height: 90vh; display: flex; align-items: center; justify-content: center; }
+    .login-box { width: 100%; max-width: 360px; text-align: center; }
+
+    /* Form elements */
+    label { display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 4px; color: var(--primary); }
+    input, select { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 1rem; margin-bottom: 12px; background: #fff; }
+    input:focus { outline: none; border-color: var(--accent); }
+    
+    .row { display: flex; gap: 10px; }
+    .row > div { flex: 1; }
+
+    button { width: 100%; padding: 12px; border: none; border-radius: 8px; font-size: 0.95rem; font-weight: 600; cursor: pointer; transition: 0.2s; }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:active { opacity: 0.85; }
+    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--primary); padding: 8px 12px; font-size: 0.85rem; }
+    .btn-sm { padding: 6px 10px; font-size: 0.8rem; width: auto; }
+
+    /* Summary Grid */
+    .summary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+    .stat-box { background: var(--card); padding: 12px; border-radius: 10px; border: 1px solid var(--border); }
+    .stat-label { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; }
+    .stat-value { font-size: 1.2rem; font-weight: 700; margin-top: 4px; }
+    .text-danger { color: var(--danger); }
+    .text-success { color: var(--success); }
+
+    /* Tabs */
+    .tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+    .tab { flex: 1; text-align: center; padding: 10px; background: #e2e8f0; border-radius: 8px; font-size: 0.85rem; font-weight: 600; cursor: pointer; }
+    .tab.active { background: var(--primary); color: #fff; }
+
+    /* Desconto box */
+    .desconto-item { background: #f8fafc; padding: 10px; border-radius: 8px; border: 1px solid var(--border); margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .desconto-info { font-size: 0.85rem; }
+    .desconto-info span { display: block; font-size: 0.75rem; color: var(--danger); font-weight: 600; }
+    .desconto-input { width: 110px; margin-bottom: 0; text-align: right; }
+
+    .preview-liquido { background: #eff6ff; border: 1px solid #bfdbfe; padding: 12px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .preview-liquido strong { font-size: 1.15rem; color: var(--accent); }
+
+    /* History list */
+    .hist-item { border-bottom: 1px solid var(--border); padding: 10px 0; display: flex; justify-content: space-between; align-items: center; }
+    .hist-item:last-child { border-bottom: none; }
+    .badge { padding: 3px 8px; border-radius: 99px; font-size: 0.7rem; font-weight: 700; }
+    .badge-pago { background: #dcfce7; color: #166534; }
+    .badge-pend { background: #fef3c7; color: #92400e; }
+
+    .hidden { display: none !important; }
+    .loader { text-align: center; padding: 20px; color: var(--muted); font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+
+  <!-- TELA DE LOGIN -->
+  <div id="login-screen" class="container">
+    <div class="card login-box">
+      <h1>Acesso Restrito</h1>
+      <p class="subtitle">Digite a senha de administrador para gerenciar os pagamentos</p>
+      <input type="password" id="senha-input" placeholder="Senha de admin" onkeyup="if(event.key==='Enter') fazerLogin()">
+      <button class="btn-primary" onclick="fazerLogin()">Entrar</button>
+      <p id="login-erro" class="text-danger" style="font-size: 0.8rem; margin-top: 10px;"></p>
+    </div>
+  </div>
+
+  <!-- PAINEL PRINCIPAL -->
+  <div id="app-screen" class="container hidden">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+      <div>
+        <h1>Gestão de Serviços</h1>
+        <span class="subtitle" style="margin:0;">Controle de diárias e abatimentos</span>
+      </div>
+      <button class="btn-outline btn-sm" onclick="sair()">Sair</button>
+    </div>
+
+    <!-- RESUMO -->
+    <div class="summary-grid">
+      <div class="stat-box">
+        <div class="stat-label">A Pagar (Pendente)</div>
+        <div class="stat-value text-success" id="stat-pendente">R$ 0,00</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Saldo Devedor Compras</div>
+        <div class="stat-value text-danger" id="stat-divida">R$ 0,00</div>
+      </div>
+    </div>
+
+    <!-- NAVEGAÇÃO -->
+    <div class="tabs">
+      <div class="tab active" onclick="mudarAba('servico', this)">+ Serviço</div>
+      <div class="tab" onclick="mudarAba('compra', this)">+ Compra</div>
+      <div class="tab" onclick="mudarAba('historico', this)">Histórico</div>
+    </div>
+
+    <div id="loading" class="loader hidden">Sincronizando com a planilha...</div>
+
+    <!-- ABA 1: NOVO SERVIÇO -->
+    <div id="tab-servico" class="card">
+      <h2>Lançar Diária / Serviço</h2>
+      <div class="row">
+        <div>
+          <label>Data do Serviço</label>
+          <input type="date" id="srv-data" onchange="atualizarDiaSemana()">
+        </div>
+        <div>
+          <label>Dia da Semana</label>
+          <input type="text" id="srv-dia" readonly style="background:#f8fafc;">
+        </div>
+      </div>
+
+      <div class="row">
+        <div>
+          <label>Valor Integral (R$)</label>
+          <input type="number" id="srv-valor" value="160" step="0.01" oninput="recalcularLiquido()">
+        </div>
+        <div>
+          <label>Situação</label>
+          <select id="srv-pago" onchange="toggleDataPgto()">
+            <option value="true">Já está Pago</option>
+            <option value="false">Pendente</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="box-data-pgto">
+        <label>Data do Pagamento</label>
+        <input type="date" id="srv-data-pgto">
+      </div>
+
+      <!-- LISTA DE COMPRAS ATIVAS PARA ABATER -->
+      <div id="area-descontos" class="hidden" style="margin: 12px 0;">
+        <label>Abater das Compras em Aberto (opcional)</label>
+        <div id="lista-compras-ativas"></div>
+      </div>
+
+      <div class="preview-liquido">
+        <span>Valor Líquido a Pagar:</span>
+        <strong id="preview-valor">R$ 160,00</strong>
+      </div>
+
+      <label>Observação (opcional)</label>
+      <input type="text" id="srv-obs" placeholder="Ex: Serviço extra, ajuste...">
+
+      <button class="btn-primary" onclick="salvarServico()">Registrar Serviço</button>
+    </div>
+
+    <!-- ABA 2: NOVA COMPRA / VALE -->
+    <div id="tab-compra" class="card hidden">
+      <h2>Registrar Compra / Adiantamento</h2>
+      <p class="subtitle">O valor será descontado aos poucos nos próximos serviços.</p>
+      
+      <label>Descrição do Produto</label>
+      <input type="text" id="cmp-desc" placeholder="Ex: TV 50 polegadas, Gelágua...">
+
+      <div class="row">
+        <div>
+          <label>Data da Compra</label>
+          <input type="date" id="cmp-data">
+        </div>
+        <div>
+          <label>Valor Total (R$)</label>
+          <input type="number" id="cmp-valor" step="0.01" placeholder="2000.00">
+        </div>
+      </div>
+
+      <button class="btn-primary" onclick="salvarCompra()">Salvar Compra</button>
+    </div>
+
+    <!-- ABA 3: HISTÓRICO -->
+    <div id="tab-historico" class="card hidden">
+      <h2>Compras em Aberto</h2>
+      <div id="hist-compras" style="margin-bottom: 20px;"></div>
+
+      <h2>Últimos Serviços</h2>
+      <div id="hist-servicos"></div>
+    </div>
+  </div>
+
+  <script>
+    // COLE AQUI A URL DO SEU GOOGLE APPS SCRIPT IMPLANTADO
+    const API_URL = "https://script.google.com/macros/s/AKfycbwFTa9G21guR551-kIAs4dbxZIaD18bUcvxUcKv7Z9CcYbF9nXl1hIVbS60sAMDxeCG/exec";
+
+    let tokenAtual = sessionStorage.getItem("admin_token") || "";
+    let dadosGlobais = { servicos: [], compras: [], abatimentos: [] };
+
+    // Gera SHA-256 no navegador para nunca trafegar a senha pura
+    async function sha256(str) {
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    window.onload = () => {
+      const hoje = new Date().toISOString().split("T")[0];
+      document.getElementById("srv-data").value = hoje;
+      document.getElementById("srv-data-pgto").value = hoje;
+      document.getElementById("cmp-data").value = hoje;
+      atualizarDiaSemana();
+
+      if (tokenAtual) {
+        carregarDados(true);
+      }
+    };
+
+    async function fazerLogin() {
+      const senha = document.getElementById("senha-input").value;
+      if (!senha) return;
+      document.getElementById("login-erro").innerText = "Verificando...";
+      tokenAtual = await sha256(senha);
+      carregarDados(false);
+    }
+
+    function sair() {
+      sessionStorage.removeItem("admin_token");
+      location.reload();
+    }
+
+    async function carregarDados(autoLogin) {
+      setLoading(true);
+      try {
+        const res = await fetch(`${API_URL}?token=${tokenAtual}`);
+        const json = await res.json();
+
+        if (json.status === "erro") {
+          if (!autoLogin) document.getElementById("login-erro").innerText = "Senha incorreta.";
+          sessionStorage.removeItem("admin_token");
+          setLoading(false);
+          return;
+        }
+
+        sessionStorage.setItem("admin_token", tokenAtual);
+        document.getElementById("login-screen").classList.add("hidden");
+        document.getElementById("app-screen").classList.remove("hidden");
+
+        dadosGlobais = json;
+        renderizarInterface();
+      } catch (e) {
+        document.getElementById("login-erro").innerText = "Erro de conexão com a planilha.";
+      }
+      setLoading(false);
+    }
+
+    function renderizarInterface() {
+      // 1. Calcula totais
+      let totalPendente = 0;
+      dadosGlobais.servicos.forEach(s => {
+        if (s.Status === "Pendente") totalPendente += Number(s.Valor_Liquido || 0);
+      });
+
+      let totalDivida = 0;
+      const comprasAtivas = dadosGlobais.compras.filter(c => c.Status === "Ativo" && Number(c.Saldo_Devedor) > 0);
+      comprasAtivas.forEach(c => totalDivida += Number(c.Saldo_Devedor || 0));
+
+      document.getElementById("stat-pendente").innerText = formatarMoeda(totalPendente);
+      document.getElementById("stat-divida").innerText = formatarMoeda(totalDivida);
+
+      // 2. Renderiza inputs de abatimento na aba Novo Serviço
+      const areaDesc = document.getElementById("area-descontos");
+      const listaAtivas = document.getElementById("lista-compras-ativas");
+      listaAtivas.innerHTML = "";
+
+      if (comprasAtivas.length > 0) {
+        areaDesc.classList.remove("hidden");
+        comprasAtivas.forEach(c => {
+          listaAtivas.innerHTML += `
+            <div class="desconto-item">
+              <div class="desconto-info">
+                <strong>${c.Descricao}</strong>
+                <span>Resta: ${formatarMoeda(c.Saldo_Devedor)}</span>
+              </div>
+              <input type="number" class="desconto-input" data-id="${c.ID_Compra}" max="${c.Saldo_Devedor}" step="0.01" placeholder="R$ 0,00" oninput="recalcularLiquido()">
+            </div>
+          `;
+        });
+      } else {
+        areaDesc.classList.add("hidden");
+      }
+
+      // 3. Renderiza Histórico de Compras
+      const histComp = document.getElementById("hist-compras");
+      histComp.innerHTML = comprasAtivas.length ? "" : "<p class='subtitle'>Nenhuma dívida ativa.</p>";
+      comprasAtivas.forEach(c => {
+        histComp.innerHTML += `
+          <div class="hist-item">
+            <div>
+              <strong>${c.Descricao}</strong><br>
+              <small style="color:var(--muted)">Total: ${formatarMoeda(c.Valor_Total)} | Pago: ${formatarMoeda(c.Valor_Abatido)}</small>
+            </div>
+            <div style="text-align:right">
+              <strong class="text-danger">${formatarMoeda(c.Saldo_Devedor)}</strong><br>
+              <small>saldo</small>
+            </div>
+          </div>
+        `;
+      });
+
+      // 4. Renderiza Histórico de Serviços (mais recentes primeiro)
+      const histServ = document.getElementById("hist-servicos");
+      histServ.innerHTML = "";
+      [...dadosGlobais.servicos].reverse().slice(0, 25).forEach(s => {
+        const dataFmt = formatarDataBR(s.Data);
+        const isPago = s.Status === "Pago";
+        histServ.innerHTML += `
+          <div class="hist-item">
+            <div>
+              <strong>${dataFmt}</strong> <small>(${s.Dia_Semana})</small><br>
+              <small style="color:var(--muted)">Integral: ${formatarMoeda(s.Valor_Integral)} | Desc: ${formatarMoeda(s.Desconto_Total)}</small>
+            </div>
+            <div style="text-align:right">
+              <strong>${formatarMoeda(s.Valor_Liquido)}</strong><br>
+              ${isPago 
+                ? `<span class="badge badge-pago">Pago</span>` 
+                : `<button class="btn-outline btn-sm" onclick="darBaixa('${s.ID}')">Pagar</button>`}
+            </div>
+          </div>
+        `;
+      });
+
+      recalcularLiquido();
+    }
+
+    function recalcularLiquido() {
+      const integral = Number(document.getElementById("srv-valor").value || 0);
+      let descontos = 0;
+      document.querySelectorAll(".desconto-input").forEach(inp => {
+        descontos += Number(inp.value || 0);
+      });
+      const liquido = Math.max(0, integral - descontos);
+      document.getElementById("preview-valor").innerText = formatarMoeda(liquido);
+    }
+
+    async function salvarServico() {
+      const descontos = [];
+      document.querySelectorAll(".desconto-input").forEach(inp => {
+        const val = Number(inp.value || 0);
+        if (val > 0) {
+          descontos.push({ id_compra: inp.dataset.id, valor: val });
+        }
+      });
+
+      const payload = {
+        token: tokenAtual,
+        acao: "novo_servico",
+        dados: {
+          data: document.getElementById("srv-data").value,
+          dia_semana: document.getElementById("srv-dia").value,
+          valor_integral: document.getElementById("srv-valor").value,
+          pago: document.getElementById("srv-pago").value === "true",
+          data_pagamento: document.getElementById("srv-data-pgto").value,
+          observacoes: document.getElementById("srv-obs").value,
+          descontos: descontos
+        }
+      };
+
+      await enviarPost(payload);
+      document.getElementById("srv-obs").value = "";
+    }
+
+    async function salvarCompra() {
+      const desc = document.getElementById("cmp-desc").value;
+      const valor = document.getElementById("cmp-valor").value;
+      if (!desc || !valor) return alert("Preencha descrição e valor.");
+
+      await enviarPost({
+        token: tokenAtual,
+        acao: "nova_compra",
+        dados: {
+          data: document.getElementById("cmp-data").value,
+          descricao: desc,
+          valor_total: valor
+        }
+      });
+
+      document.getElementById("cmp-desc").value = "";
+      document.getElementById("cmp-valor").value = "";
+      mudarAba('servico', document.querySelectorAll('.tab')[0]);
+    }
+
+    async function darBaixa(idServico) {
+      const hoje = new Date().toISOString().split("T")[0];
+      await enviarPost({
+        token: tokenAtual,
+        acao: "marcar_pago",
+        id_servico: idServico,
+        data_pagamento: hoje
+      });
+    }
+
+    async function enviarPost(payload) {
+      setLoading(true);
+      await fetch(API_URL, {
+        method: "POST",
+        body: JSON.stringify(payload)
+      });
+      await carregarDados(true);
+    }
+
+    function atualizarDiaSemana() {
+      const val = document.getElementById("srv-data").value;
+      if (!val) return;
+      const dias = ["domingo", "segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sábado"];
+      const dt = new Date(val + "T12:00:00");
+      document.getElementById("srv-dia").value = dias[dt.getDay()];
+    }
+
+    function toggleDataPgto() {
+      const isPago = document.getElementById("srv-pago").value === "true";
+      document.getElementById("box-data-pgto").classList.toggle("hidden", !isPago);
+    }
+
+    function mudarAba(aba, el) {
+      document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+      el.classList.add("active");
+      ["servico", "compra", "historico"].forEach(id => {
+        document.getElementById("tab-" + id).classList.toggle("hidden", id !== aba);
+      });
+    }
+
+    function setLoading(show) {
+      document.getElementById("loading").classList.toggle("hidden", !show);
+    }
+
+    function formatarMoeda(v) {
+      return Number(v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    }
+
+    function formatarDataBR(d) {
+      if (!d) return "";
+      const str = String(d).split("T")[0];
+      const p = str.split("-");
+      return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : str;
+    }
+  </script>
+</body>
+</html>
