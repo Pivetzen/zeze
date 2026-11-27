@@ -18,10 +18,10 @@
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     html, body { width: 100%; overflow-x: hidden; background: var(--bg); color: var(--text); }
-    
+
     .container { max-width: 540px; margin: 0 auto; padding: 16px; }
     .card { background: var(--card); border-radius: 12px; padding: 16px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); border: 1px solid var(--border); }
-    
+
     h1 { font-size: 1.25rem; color: var(--primary); margin-bottom: 4px; }
     h2 { font-size: 1rem; color: var(--primary); margin-bottom: 12px; }
     .subtitle { font-size: 0.85rem; color: var(--muted); margin-bottom: 16px; }
@@ -33,16 +33,17 @@
     /* Form elements */
     label { display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 4px; color: var(--primary); }
     input, select { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 1rem; margin-bottom: 12px; background: #fff; }
-    input:focus { outline: none; border-color: var(--accent); }
-    
+    input:focus, select:focus { outline: none; border-color: var(--accent); }
+
     .row { display: flex; gap: 10px; }
     .row > div { flex: 1; }
 
     button { width: 100%; padding: 12px; border: none; border-radius: 8px; font-size: 0.95rem; font-weight: 600; cursor: pointer; transition: 0.2s; }
     .btn-primary { background: var(--accent); color: #fff; }
     .btn-primary:active { opacity: 0.85; }
-    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--primary); padding: 8px 12px; font-size: 0.85rem; }
-    .btn-sm { padding: 6px 10px; font-size: 0.8rem; width: auto; }
+    .btn-outline { background: #fff; border: 1px solid var(--border); color: var(--primary); padding: 8px 12px; font-size: 0.85rem; }
+    .btn-danger-outline { background: #fff; border: 1px solid #fecaca; color: var(--danger); padding: 6px 10px; font-size: 0.78rem; width: auto; }
+    .btn-sm { padding: 5px 9px; font-size: 0.78rem; width: auto; }
 
     /* Summary Grid */
     .summary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
@@ -61,20 +62,24 @@
     .desconto-item { background: #f8fafc; padding: 10px; border-radius: 8px; border: 1px solid var(--border); margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
     .desconto-info { font-size: 0.85rem; }
     .desconto-info span { display: block; font-size: 0.75rem; color: var(--danger); font-weight: 600; }
-    .desconto-input { width: 110px; margin-bottom: 0; text-align: right; }
+    .desconto-input, .edit-desconto-input { width: 110px; margin-bottom: 0; text-align: right; }
 
     .preview-liquido { background: #eff6ff; border: 1px solid #bfdbfe; padding: 12px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
     .preview-liquido strong { font-size: 1.15rem; color: var(--accent); }
 
     /* History list */
-    .hist-item { border-bottom: 1px solid var(--border); padding: 10px 0; display: flex; justify-content: space-between; align-items: center; }
+    .hist-item { border-bottom: 1px solid var(--border); padding: 12px 0; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
     .hist-item:last-child { border-bottom: none; }
-    .badge { padding: 3px 8px; border-radius: 99px; font-size: 0.7rem; font-weight: 700; }
+    .hist-actions { display: flex; gap: 6px; justify-content: flex-end; margin-top: 6px; flex-wrap: wrap; }
+    .badge { padding: 3px 8px; border-radius: 99px; font-size: 0.7rem; font-weight: 700; display: inline-block; }
     .badge-pago { background: #dcfce7; color: #166534; }
     .badge-pend { background: #fef3c7; color: #92400e; }
 
+    .edit-box { background: #f8fafc; border: 1.5px solid var(--accent); border-radius: 10px; padding: 14px; margin-bottom: 18px; }
+    .filter-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 12px; }
+
     .hidden { display: none !important; }
-    .loader { text-align: center; padding: 20px; color: var(--muted); font-size: 0.9rem; }
+    .loader { text-align: center; padding: 14px; color: var(--accent); font-weight: 600; font-size: 0.9rem; }
   </style>
 </head>
 <body>
@@ -127,7 +132,7 @@
       <div class="row">
         <div>
           <label>Data do Serviço</label>
-          <input type="date" id="srv-data" onchange="atualizarDiaSemana()">
+          <input type="date" id="srv-data" onchange="atualizarDiaSemana('srv-data', 'srv-dia')">
         </div>
         <div>
           <label>Dia da Semana</label>
@@ -142,7 +147,7 @@
         </div>
         <div>
           <label>Situação</label>
-          <select id="srv-pago" onchange="toggleDataPgto()">
+          <select id="srv-pago" onchange="toggleDataPgto('srv-pago', 'box-data-pgto')">
             <option value="true">Já está Pago</option>
             <option value="false">Pendente</option>
           </select>
@@ -175,7 +180,7 @@
     <div id="tab-compra" class="card hidden">
       <h2>Registrar Compra / Adiantamento</h2>
       <p class="subtitle">O valor será descontado aos poucos nos próximos serviços.</p>
-      
+
       <label>Descrição do Produto</label>
       <input type="text" id="cmp-desc" placeholder="Ex: TV 50 polegadas, Gelágua...">
 
@@ -195,10 +200,120 @@
 
     <!-- ABA 3: HISTÓRICO -->
     <div id="tab-historico" class="card hidden">
-      <h2>Compras em Aberto</h2>
-      <div id="hist-compras" style="margin-bottom: 20px;"></div>
+      <h2>Compras Registradas</h2>
 
-      <h2>Últimos Serviços</h2>
+      <!-- CAIXA DE EDIÇÃO DE COMPRA -->
+      <div id="box-editar-compra" class="edit-box hidden">
+        <h2>Editar Compra</h2>
+        <input type="hidden" id="edit-cmp-id">
+        <label>Descrição</label>
+        <input type="text" id="edit-cmp-desc">
+        <div class="row">
+          <div>
+            <label>Data</label>
+            <input type="date" id="edit-cmp-data">
+          </div>
+          <div>
+            <label>Valor Total (R$)</label>
+            <input type="number" id="edit-cmp-valor" step="0.01">
+          </div>
+        </div>
+        <div class="row">
+          <button class="btn-primary" onclick="salvarEdicaoCompra()">Salvar Alteração</button>
+          <button class="btn-outline" onclick="fecharEdicaoCompra()">Cancelar</button>
+        </div>
+      </div>
+
+      <div id="hist-compras" style="margin-bottom: 16px;"></div>
+
+      <hr style="border:none; border-top:1px solid var(--border); margin: 16px 0;">
+
+      <h2>Histórico de Serviços</h2>
+
+      <!-- CAIXA DE EDIÇÃO DE SERVIÇO -->
+      <div id="box-editar-servico" class="edit-box hidden">
+        <h2>Editar Serviço</h2>
+        <input type="hidden" id="edit-srv-id">
+        <div class="row">
+          <div>
+            <label>Data do Serviço</label>
+            <input type="date" id="edit-srv-data" onchange="atualizarDiaSemana('edit-srv-data', 'edit-srv-dia')">
+          </div>
+          <div>
+            <label>Dia da Semana</label>
+            <input type="text" id="edit-srv-dia" readonly style="background:#fff;">
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label>Valor Integral (R$)</label>
+            <input type="number" id="edit-srv-valor" step="0.01" oninput="recalcularLiquidoEdicao()">
+          </div>
+          <div>
+            <label>Situação</label>
+            <select id="edit-srv-pago" onchange="toggleDataPgto('edit-srv-pago', 'edit-box-data-pgto')">
+              <option value="true">Pago</option>
+              <option value="false">Pendente</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="edit-box-data-pgto">
+          <label>Data do Pagamento</label>
+          <input type="date" id="edit-srv-data-pgto">
+        </div>
+
+        <div id="edit-area-descontos" class="hidden" style="margin: 10px 0;">
+          <label>Abatimentos deste Serviço</label>
+          <div id="edit-lista-compras"></div>
+        </div>
+
+        <div class="preview-liquido">
+          <span>Novo Valor Líquido:</span>
+          <strong id="edit-preview-valor">R$ 0,00</strong>
+        </div>
+
+        <label>Observação</label>
+        <input type="text" id="edit-srv-obs">
+
+        <div class="row">
+          <button class="btn-primary" onclick="salvarEdicaoServico()">Salvar Alteração</button>
+          <button class="btn-outline" onclick="fecharEdicaoServico()">Cancelar</button>
+        </div>
+      </div>
+
+      <!-- FILTROS DE SERVIÇOS -->
+      <div class="filter-box">
+        <div class="row">
+          <div>
+            <label>De</label>
+            <input type="date" id="filtro-data-ini" onchange="renderizarServicosHistorico()">
+          </div>
+          <div>
+            <label>Até</label>
+            <input type="date" id="filtro-data-fim" onchange="renderizarServicosHistorico()">
+          </div>
+        </div>
+        <div class="row" style="align-items:flex-end;">
+          <div>
+            <label>Situação</label>
+            <select id="filtro-status" style="margin-bottom:0;" onchange="renderizarServicosHistorico()">
+              <option value="TODOS">Todos</option>
+              <option value="Pago">Pago</option>
+              <option value="Pendente">A Pagar (Pendente)</option>
+            </select>
+          </div>
+          <div style="flex:0 0 auto;">
+            <button class="btn-outline btn-sm" style="height:40px;" onclick="limparFiltros()">Limpar</button>
+          </div>
+        </div>
+        <div style="margin-top:10px; font-size:0.82rem; color:var(--muted); display:flex; justify-content:space-between;">
+          <span id="filtro-contagem">0 registros</span>
+          <span>Total filtrado: <strong id="filtro-total" style="color:var(--primary);">R$ 0,00</strong></span>
+        </div>
+      </div>
+
       <div id="hist-servicos"></div>
     </div>
   </div>
@@ -210,7 +325,6 @@
     let tokenAtual = sessionStorage.getItem("admin_token") || "";
     let dadosGlobais = { servicos: [], compras: [], abatimentos: [] };
 
-    // Gera SHA-256 no navegador para nunca trafegar a senha pura
     async function sha256(str) {
       const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
       return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
@@ -221,7 +335,7 @@
       document.getElementById("srv-data").value = hoje;
       document.getElementById("srv-data-pgto").value = hoje;
       document.getElementById("cmp-data").value = hoje;
-      atualizarDiaSemana();
+      atualizarDiaSemana("srv-data", "srv-dia");
 
       if (tokenAtual) {
         carregarDados(true);
@@ -267,20 +381,20 @@
     }
 
     function renderizarInterface() {
-      // 1. Calcula totais
+      // 1. Totais superiores
       let totalPendente = 0;
       dadosGlobais.servicos.forEach(s => {
         if (s.Status === "Pendente") totalPendente += Number(s.Valor_Liquido || 0);
       });
 
-      let totalDivida = 0;
       const comprasAtivas = dadosGlobais.compras.filter(c => c.Status === "Ativo" && Number(c.Saldo_Devedor) > 0);
+      let totalDivida = 0;
       comprasAtivas.forEach(c => totalDivida += Number(c.Saldo_Devedor || 0));
 
       document.getElementById("stat-pendente").innerText = formatarMoeda(totalPendente);
       document.getElementById("stat-divida").innerText = formatarMoeda(totalDivida);
 
-      // 2. Renderiza inputs de abatimento na aba Novo Serviço
+      // 2. Inputs de abatimento na aba + Serviço
       const areaDesc = document.getElementById("area-descontos");
       const listaAtivas = document.getElementById("lista-compras-ativas");
       listaAtivas.innerHTML = "";
@@ -302,48 +416,39 @@
         areaDesc.classList.add("hidden");
       }
 
-      // 3. Renderiza Histórico de Compras
+      // 3. Lista de Compras no Histórico
       const histComp = document.getElementById("hist-compras");
-      histComp.innerHTML = comprasAtivas.length ? "" : "<p class='subtitle'>Nenhuma dívida ativa.</p>";
-      comprasAtivas.forEach(c => {
+      histComp.innerHTML = dadosGlobais.compras.length ? "" : "<p class='subtitle'>Nenhuma compra cadastrada.</p>";
+      [...dadosGlobais.compras].reverse().forEach(c => {
+        const dataIso = String(c.Data_Compra || "").split("T")[0];
+        const descEscapada = String(c.Descricao || "").replace(/'/g, "\\'");
+        const temAbatimento = Number(c.Valor_Abatido || 0) > 0;
+
         histComp.innerHTML += `
           <div class="hist-item">
             <div>
-              <strong>${c.Descricao}</strong><br>
-              <small style="color:var(--muted)">Total: ${formatarMoeda(c.Valor_Total)} | Pago: ${formatarMoeda(c.Valor_Abatido)}</small>
+              <strong>${c.Descricao}</strong> <span class="badge ${c.Status === "Quitado" ? "badge-pago" : "badge-pend"}">${c.Status}</span><br>
+              <small style="color:var(--muted)">${formatarDataBR(dataIso)} | Total: ${formatarMoeda(c.Valor_Total)} | Abatido: ${formatarMoeda(c.Valor_Abatido)}</small>
             </div>
             <div style="text-align:right">
-              <strong class="text-danger">${formatarMoeda(c.Saldo_Devedor)}</strong><br>
-              <small>saldo</small>
+              <strong class="${Number(c.Saldo_Devedor) > 0 ? "text-danger" : "text-success"}">${formatarMoeda(c.Saldo_Devedor)}</strong>
+              <div class="hist-actions">
+                <button class="btn-outline btn-sm" onclick="abrirEdicaoCompra('${c.ID_Compra}', '${descEscapada}', '${dataIso}', ${Number(c.Valor_Total || 0)})">Editar</button>
+                ${!temAbatimento ? `<button class="btn-danger-outline" onclick="excluirCompra('${c.ID_Compra}', '${descEscapada}')">Excluir</button>` : ""}
+              </div>
             </div>
           </div>
         `;
       });
 
-      // 4. Renderiza Histórico de Serviços (mais recentes primeiro)
-      const histServ = document.getElementById("hist-servicos");
-      histServ.innerHTML = "";
-      [...dadosGlobais.servicos].reverse().slice(0, 25).forEach(s => {
-        const dataFmt = formatarDataBR(s.Data);
-        const isPago = s.Status === "Pago";
-        histServ.innerHTML += `
-          <div class="hist-item">
-            <div>
-              <strong>${dataFmt}</strong> <small>(${s.Dia_Semana})</small><br>
-              <small style="color:var(--muted)">Integral: ${formatarMoeda(s.Valor_Integral)} | Desc: ${formatarMoeda(s.Desconto_Total)}</small>
-            </div>
-            <div style="text-align:right">
-              <strong>${formatarMoeda(s.Valor_Liquido)}</strong><br>
-              ${isPago 
-                ? `<span class="badge badge-pago">Pago</span>` 
-                : `<button class="btn-outline btn-sm" onclick="darBaixa('${s.ID}')">Pagar</button>`}
-            </div>
-          </div>
-        `;
-      });
-
+      // 4. Histórico de Serviços
+      renderizarServicosHistorico();
       recalcularLiquido();
     }
+
+    // ==========================================
+    // NOVO SERVIÇO E NOVA COMPRA
+    // ==========================================
 
     function recalcularLiquido() {
       const integral = Number(document.getElementById("srv-valor").value || 0);
@@ -359,12 +464,10 @@
       const descontos = [];
       document.querySelectorAll(".desconto-input").forEach(inp => {
         const val = Number(inp.value || 0);
-        if (val > 0) {
-          descontos.push({ id_compra: inp.dataset.id, valor: val });
-        }
+        if (val > 0) descontos.push({ id_compra: inp.dataset.id, valor: val });
       });
 
-      const payload = {
+      await enviarPost({
         token: tokenAtual,
         acao: "novo_servico",
         dados: {
@@ -376,16 +479,14 @@
           observacoes: document.getElementById("srv-obs").value,
           descontos: descontos
         }
-      };
-
-      await enviarPost(payload);
+      });
       document.getElementById("srv-obs").value = "";
     }
 
     async function salvarCompra() {
-      const desc = document.getElementById("cmp-desc").value;
-      const valor = document.getElementById("cmp-valor").value;
-      if (!desc || !valor) return alert("Preencha descrição e valor.");
+      const desc = document.getElementById("cmp-desc").value.trim();
+      const valor = Number(document.getElementById("cmp-valor").value);
+      if (!desc || valor <= 0) return alert("Preencha descrição e valor válido.");
 
       await enviarPost({
         token: tokenAtual,
@@ -399,7 +500,7 @@
 
       document.getElementById("cmp-desc").value = "";
       document.getElementById("cmp-valor").value = "";
-      mudarAba('servico', document.querySelectorAll('.tab')[0]);
+      mudarAba("servico", document.querySelectorAll(".tab")[0]);
     }
 
     async function darBaixa(idServico) {
@@ -412,26 +513,253 @@
       });
     }
 
+    // ==========================================
+    // EDIÇÃO E EXCLUSÃO DE COMPRA
+    // ==========================================
+
+    function abrirEdicaoCompra(id, descricao, dataIso, valorTotal) {
+      document.getElementById("edit-cmp-id").value = id;
+      document.getElementById("edit-cmp-desc").value = descricao;
+      document.getElementById("edit-cmp-data").value = dataIso;
+      document.getElementById("edit-cmp-valor").value = valorTotal;
+      document.getElementById("box-editar-compra").classList.remove("hidden");
+    }
+
+    function fecharEdicaoCompra() {
+      document.getElementById("box-editar-compra").classList.add("hidden");
+    }
+
+    async function salvarEdicaoCompra() {
+      const id = document.getElementById("edit-cmp-id").value;
+      const descricao = document.getElementById("edit-cmp-desc").value.trim();
+      const data = document.getElementById("edit-cmp-data").value;
+      const valorTotal = Number(document.getElementById("edit-cmp-valor").value);
+
+      if (!descricao || !data || valorTotal <= 0) {
+        return alert("Preencha descrição, data e valor total válido.");
+      }
+
+      fecharEdicaoCompra();
+      await enviarPost({
+        token: tokenAtual,
+        acao: "editar_compra",
+        dados: { id_compra: id, descricao, data, valor_total: valorTotal }
+      });
+    }
+
+    async function excluirCompra(idCompra, descricao) {
+      if (!confirm(`Deseja realmente excluir a compra "${descricao}"?`)) return;
+      await enviarPost({
+        token: tokenAtual,
+        acao: "excluir_compra",
+        id_compra: idCompra
+      });
+    }
+
+    // ==========================================
+    // EDIÇÃO E EXCLUSÃO DE SERVIÇO
+    // ==========================================
+
+    function abrirEdicaoServico(idServico) {
+      const srv = dadosGlobais.servicos.find(s => s.ID === idServico);
+      if (!srv) return;
+
+      const dataIso = String(srv.Data || "").split("T")[0];
+      const dataPgtoIso = String(srv.Data_Pagamento || "").split("T")[0] || dataIso;
+      const isPago = srv.Status === "Pago";
+
+      document.getElementById("edit-srv-id").value = srv.ID;
+      document.getElementById("edit-srv-data").value = dataIso;
+      document.getElementById("edit-srv-dia").value = srv.Dia_Semana;
+      document.getElementById("edit-srv-valor").value = Number(srv.Valor_Integral || 0);
+      document.getElementById("edit-srv-pago").value = isPago ? "true" : "false";
+      document.getElementById("edit-srv-data-pgto").value = dataPgtoIso;
+      document.getElementById("edit-srv-obs").value = srv.Observacoes || "";
+
+      toggleDataPgto("edit-srv-pago", "edit-box-data-pgto");
+
+      // Mapeia descontos que já pertencem a este serviço
+      const abatimentosDoServico = dadosGlobais.abatimentos.filter(a => a.ID_Servico === idServico);
+      const mapaAbatimentos = {};
+      abatimentosDoServico.forEach(a => {
+        mapaAbatimentos[a.ID_Compra] = (mapaAbatimentos[a.ID_Compra] || 0) + Number(a.Valor_Descontado || 0);
+      });
+
+      // Mostra todas as compras ativas OU que já tiveram desconto neste serviço
+      const comprasElegiveis = dadosGlobais.compras.filter(c =>
+        (c.Status === "Ativo" && Number(c.Saldo_Devedor) > 0) || mapaAbatimentos[c.ID_Compra] > 0
+      );
+
+      const areaDesc = document.getElementById("edit-area-descontos");
+      const lista = document.getElementById("edit-lista-compras");
+      lista.innerHTML = "";
+
+      if (comprasElegiveis.length > 0) {
+        areaDesc.classList.remove("hidden");
+        comprasElegiveis.forEach(c => {
+          const valorAtualNesteServico = mapaAbatimentos[c.ID_Compra] || 0;
+          const limiteDisponivel = Number(c.Saldo_Devedor || 0) + valorAtualNesteServico;
+          lista.innerHTML += `
+            <div class="desconto-item">
+              <div class="desconto-info">
+                <strong>${c.Descricao}</strong>
+                <span>Máx. disponível: ${formatarMoeda(limiteDisponivel)}</span>
+              </div>
+              <input type="number" class="edit-desconto-input" data-id="${c.ID_Compra}" max="${limiteDisponivel}" step="0.01" value="${valorAtualNesteServico || ""}" placeholder="R$ 0,00" oninput="recalcularLiquidoEdicao()">
+            </div>
+          `;
+        });
+      } else {
+        areaDesc.classList.add("hidden");
+      }
+
+      recalcularLiquidoEdicao();
+      const box = document.getElementById("box-editar-servico");
+      box.classList.remove("hidden");
+      box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    function fecharEdicaoServico() {
+      document.getElementById("box-editar-servico").classList.add("hidden");
+    }
+
+    function recalcularLiquidoEdicao() {
+      const integral = Number(document.getElementById("edit-srv-valor").value || 0);
+      let descontos = 0;
+      document.querySelectorAll(".edit-desconto-input").forEach(inp => {
+        descontos += Number(inp.value || 0);
+      });
+      const liquido = Math.max(0, integral - descontos);
+      document.getElementById("edit-preview-valor").innerText = formatarMoeda(liquido);
+    }
+
+    async function salvarEdicaoServico() {
+      const descontos = [];
+      document.querySelectorAll(".edit-desconto-input").forEach(inp => {
+        const val = Number(inp.value || 0);
+        if (val > 0) descontos.push({ id_compra: inp.dataset.id, valor: val });
+      });
+
+      const payload = {
+        token: tokenAtual,
+        acao: "editar_servico",
+        dados: {
+          id_servico: document.getElementById("edit-srv-id").value,
+          data: document.getElementById("edit-srv-data").value,
+          dia_semana: document.getElementById("edit-srv-dia").value,
+          valor_integral: document.getElementById("edit-srv-valor").value,
+          pago: document.getElementById("edit-srv-pago").value === "true",
+          data_pagamento: document.getElementById("edit-srv-data-pgto").value,
+          observacoes: document.getElementById("edit-srv-obs").value,
+          descontos: descontos
+        }
+      };
+
+      fecharEdicaoServico();
+      await enviarPost(payload);
+    }
+
+    async function excluirServico(idServico, dataFmt) {
+      if (!confirm(`Deseja excluir o serviço do dia ${dataFmt}? Qualquer desconto vinculado será estornado para a compra.`)) return;
+      await enviarPost({
+        token: tokenAtual,
+        acao: "excluir_servico",
+        id_servico: idServico
+      });
+    }
+
+    // ==========================================
+    // FILTROS E RENDERIZAÇÃO DO HISTÓRICO
+    // ==========================================
+
+    function renderizarServicosHistorico() {
+      const dataIni = document.getElementById("filtro-data-ini").value;
+      const dataFim = document.getElementById("filtro-data-fim").value;
+      const statusFiltro = document.getElementById("filtro-status").value;
+
+      const filtrados = [...dadosGlobais.servicos]
+        .reverse()
+        .filter(s => {
+          const dataSrv = String(s.Data || "").split("T")[0];
+          if (dataIni && dataSrv < dataIni) return false;
+          if (dataFim && dataSrv > dataFim) return false;
+          if (statusFiltro !== "TODOS" && s.Status !== statusFiltro) return false;
+          return true;
+        });
+
+      let somaLiquida = 0;
+      filtrados.forEach(s => somaLiquida += Number(s.Valor_Liquido || 0));
+
+      document.getElementById("filtro-contagem").innerText = `${filtrados.length} ${filtrados.length === 1 ? "registro" : "registros"}`;
+      document.getElementById("filtro-total").innerText = formatarMoeda(somaLiquida);
+
+      const histServ = document.getElementById("hist-servicos");
+      histServ.innerHTML = filtrados.length ? "" : "<p class='subtitle'>Nenhum serviço encontrado com esses filtros.</p>";
+
+      filtrados.forEach(s => {
+        const dataFmt = formatarDataBR(s.Data);
+        const isPago = s.Status === "Pago";
+        histServ.innerHTML += `
+          <div class="hist-item">
+            <div>
+              <strong>${dataFmt}</strong> <small>(${s.Dia_Semana})</small><br>
+              <small style="color:var(--muted)">Integral: ${formatarMoeda(s.Valor_Integral)} | Desc: ${formatarMoeda(s.Desconto_Total)}</small>
+              ${s.Observacoes ? `<br><small style="color:var(--accent)">Obs: ${s.Observacoes}</small>` : ""}
+            </div>
+            <div style="text-align:right">
+              <strong>${formatarMoeda(s.Valor_Liquido)}</strong>
+              <div class="hist-actions">
+                ${isPago
+                  ? `<span class="badge badge-pago">Pago</span>`
+                  : `<button class="btn-outline btn-sm" onclick="darBaixa('${s.ID}')">Pagar</button>`}
+                <button class="btn-outline btn-sm" onclick="abrirEdicaoServico('${s.ID}')">Editar</button>
+                <button class="btn-danger-outline" onclick="excluirServico('${s.ID}', '${dataFmt}')">Excluir</button>
+              </div>
+            </div>
+          </div>
+        `;
+      });
+    }
+
+    function limparFiltros() {
+      document.getElementById("filtro-data-ini").value = "";
+      document.getElementById("filtro-data-fim").value = "";
+      document.getElementById("filtro-status").value = "TODOS";
+      renderizarServicosHistorico();
+    }
+
+    // ==========================================
+    // COMUNICAÇÃO E HELPERS
+    // ==========================================
+
     async function enviarPost(payload) {
       setLoading(true);
-      await fetch(API_URL, {
-        method: "POST",
-        body: JSON.stringify(payload)
-      });
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          body: JSON.stringify(payload)
+        });
+        const json = await res.json();
+        if (json.status === "erro") {
+          alert("Erro: " + json.mensagem);
+        }
+      } catch (e) {
+        alert("Falha ao comunicar com a planilha.");
+      }
       await carregarDados(true);
     }
 
-    function atualizarDiaSemana() {
-      const val = document.getElementById("srv-data").value;
+    function atualizarDiaSemana(idInputData, idInputDia) {
+      const val = document.getElementById(idInputData).value;
       if (!val) return;
       const dias = ["domingo", "segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sábado"];
       const dt = new Date(val + "T12:00:00");
-      document.getElementById("srv-dia").value = dias[dt.getDay()];
+      document.getElementById(idInputDia).value = dias[dt.getDay()];
     }
 
-    function toggleDataPgto() {
-      const isPago = document.getElementById("srv-pago").value === "true";
-      document.getElementById("box-data-pgto").classList.toggle("hidden", !isPago);
+    function toggleDataPgto(idSelect, idBox) {
+      const isPago = document.getElementById(idSelect).value === "true";
+      document.getElementById(idBox).classList.toggle("hidden", !isPago);
     }
 
     function mudarAba(aba, el) {
